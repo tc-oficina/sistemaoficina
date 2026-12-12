@@ -55,6 +55,14 @@ databaseChangeLog:
                   type: TIMESTAMP WITH TIME ZONE
                   constraints:
                     nullable: false
+        - createIndex:
+            tableName: customers
+            indexName: idx_customers_active_name
+            columns:
+              - column:
+                  name: active
+              - column:
+                  name: name
       rollback:
         - dropTable:
             tableName: customers

@@ -1,5 +1,7 @@
 package com.grupo54.autorepairshopsystem.integration
 
+import com.grupo54.autorepairshopsystem.infrastructure.persistence.repository.CustomerJpaRepository
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
@@ -22,10 +24,17 @@ class CustomerControllerIntegrationTest {
     @Autowired
     lateinit var mvc: MockMvc
 
+    @Autowired
+    lateinit var customerJpaRepository: CustomerJpaRepository
+
     private val idRegex = Regex("\"id\":\"([^\"]+)\"")
 
-    // CPFs/CNPJs válidos únicos por teste (o banco é compartilhado entre testes)
     private val contact = ""","email":"c@x.com","phone":"11999999999""""
+
+    @BeforeEach
+    fun setUp() {
+        customerJpaRepository.deleteAll()
+    }
 
     private fun body(name: String, doc: String, extra: String = contact) =
         """{"name":"$name","document":"$doc"$extra}"""
@@ -101,6 +110,10 @@ class CustomerControllerIntegrationTest {
     @Test
     fun `lista com filtros por documento e nome ignorando inativos`() {
         val id = idOf(create("Zeca Filtravel", "45317828791"))
+        create("Outro Cliente", "11222333000181")
+        mvc.perform(get("/api/customers"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(2))
         mvc.perform(get("/api/customers").param("document", "453.178.287-91"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.length()").value(1))
@@ -108,7 +121,12 @@ class CustomerControllerIntegrationTest {
         mvc.perform(get("/api/customers").param("name", "zeca filtra"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.length()").value(1))
-        mvc.perform(get("/api/customers").param("document", "")).andExpect(status().isOk)
+        mvc.perform(get("/api/customers").param("document", ""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(2))
+        mvc.perform(get("/api/customers").param("document", "invalido"))
+            .andExpect(status().isBadRequest)
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
         mvc.perform(delete("/api/customers/$id")).andExpect(status().isNoContent)
         mvc.perform(get("/api/customers").param("name", "zeca filtra"))
             .andExpect(status().isOk)

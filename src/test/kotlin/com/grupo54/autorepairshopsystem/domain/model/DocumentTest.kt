@@ -1,7 +1,5 @@
-package com.grupo54.autorepairshopsystem.domain
+package com.grupo54.autorepairshopsystem.domain.model
 
-import com.grupo54.autorepairshopsystem.domain.model.Document
-import com.grupo54.autorepairshopsystem.domain.model.DocumentType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals

@@ -1,8 +1,6 @@
 package com.grupo54.autorepairshopsystem.web.controller
 
-import com.grupo54.autorepairshopsystem.application.dto.CreateCustomerCommand
 import com.grupo54.autorepairshopsystem.application.dto.CustomerFilter
-import com.grupo54.autorepairshopsystem.application.dto.UpdateCustomerCommand
 import com.grupo54.autorepairshopsystem.application.service.CustomerAppService
 import com.grupo54.autorepairshopsystem.web.dto.CustomerRequest
 import com.grupo54.autorepairshopsystem.web.dto.CustomerResponse
@@ -40,7 +38,7 @@ class CustomerController(private val service: CustomerAppService) {
         ApiResponse(responseCode = "409", description = "Documento já cadastrado"),
     )
     fun create(@Valid @RequestBody request: CustomerRequest): ResponseEntity<CustomerResponse> {
-        val customer = service.create(CreateCustomerCommand(request.name!!, request.document!!, request.email!!, request.phone!!))
+        val customer = service.create(request.toCreateCommand())
         val location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(customer.id).toUri()
         return ResponseEntity.created(location).body(CustomerResponse.from(customer))
     }
@@ -75,9 +73,7 @@ class CustomerController(private val service: CustomerAppService) {
         ApiResponse(responseCode = "409", description = "Documento já cadastrado"),
     )
     fun update(@PathVariable id: UUID, @Valid @RequestBody request: CustomerRequest): CustomerResponse =
-        CustomerResponse.from(
-            service.update(id, UpdateCustomerCommand(request.name!!, request.document!!, request.email!!, request.phone!!)),
-        )
+        CustomerResponse.from(service.update(id, request.toUpdateCommand()))
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

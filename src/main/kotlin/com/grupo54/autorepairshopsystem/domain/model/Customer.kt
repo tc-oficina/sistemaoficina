@@ -34,19 +34,23 @@ class Customer(
         this.phone = phone.trim()
     }
 
-    fun update(name: String, document: Document, email: String, phone: String) {
+    fun update(name: String, document: Document, email: String, phone: String, now: Instant = Instant.now()) {
         validate(name, email, phone)
         this.name = name.trim()
         this.document = document
         this.email = email.trim()
         this.phone = phone.trim()
-        this.updatedAt = Instant.now()
+        this.updatedAt = now
     }
 
-    fun deactivate() {
+    fun deactivate(now: Instant = Instant.now()) {
         active = false
-        updatedAt = Instant.now()
+        updatedAt = now
     }
+
+    override fun equals(other: Any?): Boolean = this === other || (other is Customer && other.id == id)
+
+    override fun hashCode(): Int = id.hashCode()
 
     companion object {
         private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
@@ -54,10 +58,8 @@ class Customer(
         const val EMAIL_MAX = 150
         const val PHONE_MAX = 20
 
-        fun create(name: String, document: Document, email: String, phone: String): Customer {
-            val now = Instant.now()
-            return Customer(UUID.randomUUID(), name, document, email, phone, true, now, now)
-        }
+        fun create(name: String, document: Document, email: String, phone: String, now: Instant = Instant.now()): Customer =
+            Customer(UUID.randomUUID(), name, document, email, phone, true, now, now)
 
         private fun validate(name: String, email: String, phone: String) {
             require(name.isNotBlank()) { "Nome é obrigatório" }

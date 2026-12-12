@@ -1,5 +1,7 @@
 package com.grupo54.autorepairshopsystem.web.dto
 
+import com.grupo54.autorepairshopsystem.application.dto.CreateCustomerCommand
+import com.grupo54.autorepairshopsystem.application.dto.UpdateCustomerCommand
 import com.grupo54.autorepairshopsystem.domain.model.Customer
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Email
@@ -26,7 +28,21 @@ data class CustomerRequest(
     @field:NotBlank(message = "Telefone é obrigatório")
     @field:Size(max = 20, message = "Telefone deve ter no máximo 20 caracteres")
     val phone: String?,
-)
+) {
+    fun toCreateCommand() = CreateCustomerCommand(
+        name = requireNotNull(name) { "Nome é obrigatório" },
+        document = requireNotNull(document) { "Documento é obrigatório" },
+        email = requireNotNull(email) { "E-mail é obrigatório" },
+        phone = requireNotNull(phone) { "Telefone é obrigatório" },
+    )
+
+    fun toUpdateCommand() = UpdateCustomerCommand(
+        name = requireNotNull(name) { "Nome é obrigatório" },
+        document = requireNotNull(document) { "Documento é obrigatório" },
+        email = requireNotNull(email) { "E-mail é obrigatório" },
+        phone = requireNotNull(phone) { "Telefone é obrigatório" },
+    )
+}
 
 @Schema(description = "Cliente")
 data class CustomerResponse(
