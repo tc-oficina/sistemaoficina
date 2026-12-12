@@ -26,7 +26,7 @@ sequenceDiagram
 
 ## Regras
 
-- **Documento**: removida a máscara, aceita 11 dígitos (CPF) ou 14 (CNPJ); rejeita dígitos repetidos e dígitos verificadores inválidos (`Document`). Inválido → `400`.
+- **Documento**: removida a máscara, aceita 11 dígitos (CPF, apenas dígitos + `.` e `-`) ou 14 caracteres (CNPJ numérico ou alfanumérico padrão RFB 2026: `[A-Z0-9]{12}[0-9]{2}` + `.`, `-`, `/`); rejeita caracteres repetidos e dígitos verificadores inválidos (`Document`). Inválido → `400`.
 - **Unicidade global**: `UNIQUE(document)` considera clientes ativos e inativos → `409`.
 - **Soft delete**: `DELETE` marca `active = false`; consultas, listagem, `PUT` e `DELETE` só enxergam ativos (inexistente/inativo → `404`).
 - **Filtros**: `?document=` (com ou sem máscara; em branco = ausente) e `?name=` (contém, case-insensitive).

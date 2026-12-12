@@ -28,6 +28,22 @@ class DocumentTest {
     }
 
     @Test
+    fun `aceita CNPJ alfanumerico valido com mascara e normaliza para maiusculas`() {
+        val doc = Document.of("12.abc.345/01de-35")
+        assertEquals("12ABC34501DE35", doc.number)
+        assertEquals(DocumentType.CNPJ, doc.type)
+    }
+
+    @Test
+    fun `rejeita letras ou caracteres invalidos em CPF e simbolos invalidos em CNPJ`() {
+        assertThrows<IllegalArgumentException> { Document.of("abc123.456.789-09") }
+        assertThrows<IllegalArgumentException> { Document.of("123.456.789/09") }
+        assertThrows<IllegalArgumentException> { Document.of("1234567890A") }
+        assertThrows<IllegalArgumentException> { Document.of("12.ABC.345/01DE-3A") }
+        assertThrows<IllegalArgumentException> { Document.of("12@ABC.345/01DE-35") }
+    }
+
+    @Test
     fun `rejeita tamanho incorreto`() {
         assertThrows<IllegalArgumentException> { Document.of("1234567890") }
         assertThrows<IllegalArgumentException> { Document.of("123456789012") }
@@ -49,6 +65,7 @@ class DocumentTest {
     fun `rejeita digito verificador invalido`() {
         assertThrows<IllegalArgumentException> { Document.of("12345678900") }
         assertThrows<IllegalArgumentException> { Document.of("11222333000182") }
+        assertThrows<IllegalArgumentException> { Document.of("12.ABC.345/01DE-36") }
     }
 
     @Test

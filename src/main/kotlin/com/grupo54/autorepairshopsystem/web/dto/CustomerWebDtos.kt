@@ -32,7 +32,7 @@ data class CustomerRequest(
 data class CustomerResponse(
     val id: UUID,
     val name: String,
-    @field:Schema(description = "Documento normalizado (somente dígitos)", example = "12345678909")
+    @field:Schema(description = "Documento normalizado (sem máscara)", example = "12345678909")
     val document: String,
     @field:Schema(description = "Tipo do documento", allowableValues = ["CPF", "CNPJ"])
     val documentType: String,

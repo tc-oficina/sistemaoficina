@@ -7,22 +7,22 @@ Fornece o gerenciamento completo do cadastro de clientes da oficina mecânica (c
 ## ADDED Requirements
 
 ### Requirement: Cadastro de cliente com CPF ou CNPJ válido
-The system SHALL permitir o cadastro de um novo cliente informando nome obrigatório, documento (CPF ou CNPJ) obrigatório e dados de contato opcionais (e-mail e telefone), armazenando o documento normalizado apenas com dígitos e classificando automaticamente seu tipo (`CPF` ou `CNPJ`).
+The system SHALL permitir o cadastro de um novo cliente informando nome, documento (CPF ou CNPJ), e-mail e telefone obrigatórios, armazenando o documento normalizado sem máscara (CPF apenas dígitos; CNPJ numérico ou alfanumérico em maiúsculas no padrão RFB 2026) e classificando automaticamente seu tipo (`CPF` ou `CNPJ`).
 
 #### Scenario: Cadastro bem-sucedido com CPF formatado
 - **WHEN** um cliente envia uma requisição `POST /api/customers` com nome válido, CPF válido com máscara (`123.456.789-09`), e-mail e telefone válidos
 - **THEN** o sistema cria o cliente ativo, retorna status `201 Created` com header `Location`, documento normalizado sem máscara, tipo `CPF` e identificadores/timestamps gerados
 
-#### Scenario: Cadastro bem-sucedido com CNPJ e apenas campos obrigatórios
-- **WHEN** um cliente envia uma requisição `POST /api/customers` com razão social válida e CNPJ válido sem informar e-mail ou telefone
-- **THEN** o sistema cria o cliente ativo, retorna status `201 Created` com tipo `CNPJ` e campos opcionais nulos
+#### Scenario: Cadastro bem-sucedido com CNPJ
+- **WHEN** um cliente envia uma requisição `POST /api/customers` com razão social válida, CNPJ válido, e-mail e telefone válidos
+- **THEN** o sistema cria o cliente ativo, retorna status `201 Created` com documento normalizado sem máscara e tipo `CNPJ`
 
 #### Scenario: Rejeição de CPF ou CNPJ com dígitos verificadores inválidos
 - **WHEN** um cliente envia uma requisição `POST /api/customers` com CPF ou CNPJ de formato incorreto, sequência repetida (ex.: `11111111111`) ou dígito verificador inválido
 - **THEN** o sistema rejeita a requisição com status `400 Bad Request` em formato `ProblemDetail`
 
 #### Scenario: Rejeição de campos obrigatórios ausentes ou e-mail inválido
-- **WHEN** um cliente envia uma requisição `POST /api/customers` sem nome, com nome em branco ou com e-mail em formato inválido
+- **WHEN** um cliente envia uma requisição `POST /api/customers` sem nome, e-mail ou telefone, com algum deles em branco ou com e-mail em formato inválido
 - **THEN** o sistema rejeita a requisição com status `400 Bad Request` em formato `ProblemDetail`
 
 ### Requirement: Unicidade global de documento (CPF/CNPJ)
