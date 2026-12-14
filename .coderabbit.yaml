@@ -1,0 +1,28 @@
+# Configuração do CodeRabbit (revisão automática de PRs por IA).
+# Referência: https://docs.coderabbit.ai/reference/configuration
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "pt-BR"
+
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "src/main/kotlin/**"
+      instructions: |
+        Projeto Kotlin + Spring Boot seguindo DDD e arquitetura Onion (ver docs/arquitetura/estrutura-onion.md).
+        - A camada de domínio não deve depender de Spring, JPA ou outras camadas externas.
+        - Nomes de classes e métodos devem seguir a linguagem ubíqua (docs/ddd/linguagem-ubiqua.md).
+        - Rotas administrativas devem exigir autenticação JWT.
+        - Dados sensíveis (CPF/CNPJ, placa de veículo) devem ser validados.
+        - Aponte código novo sem testes correspondentes.
+    - path: "src/test/kotlin/**"
+      instructions: |
+        - Testes unitários usam JUnit 5 + MockK e não devem depender de banco ou Docker.
+        - Testes de integração devem usar a anotação @IntegrationTest (Testcontainers com Postgres 16).
+        - O projeto exige cobertura mínima de 80% nos domínios críticos.
+    - path: "src/main/resources/db/changelog/**"
+      instructions: |
+        - Changesets do Liquibase já aplicados não devem ser alterados; mudanças de schema exigem um novo changeset.
