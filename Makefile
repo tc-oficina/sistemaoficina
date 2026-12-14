@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help up up-d down down-v logs db-up db-down dev run build jar test test-integration test-all clean
+.PHONY: help up up-d down down-v logs db-up db-down dev run build jar test test-integration test-all coverage clean
 
 help: ## Lista todos os comandos disponíveis
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -45,6 +45,9 @@ test-integration: ## Executa os testes de integração (sobe Postgres 16 via Tes
 
 test-all: ## Executa testes unitários e de integração
 	./gradlew test integrationTest
+
+coverage: ## Roda todos os testes e gera o relatório de cobertura (build/reports/jacoco/test/html/index.html)
+	./gradlew test integrationTest jacocoTestReport
 
 clean: ## Limpa os artefatos de build
 	./gradlew clean

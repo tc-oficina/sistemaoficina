@@ -4,6 +4,7 @@ plugins {
 	id("org.springframework.boot") version "4.2.0"
 	id("io.spring.dependency-management") version "1.1.7"
 	kotlin("plugin.jpa") version "2.4.21"
+	jacoco
 }
 
 group = "com.grupo54"
@@ -32,6 +33,7 @@ dependencies {
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 	testImplementation("org.springframework.boot:spring-boot-testcontainers")
 	testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+	testImplementation("io.mockk:mockk:1.14.5")
 	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
 	testImplementation("org.testcontainers:testcontainers-postgresql")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -58,4 +60,47 @@ tasks.register<Test>("integrationTest") {
 		includeTags("integration")
 	}
 	shouldRunAfter(tasks.named("test"))
+}
+
+jacoco {
+	toolVersion = "0.8.14"
+}
+
+// Classes sem lógica de negócio que não entram no cálculo de cobertura.
+val jacocoExclusions = listOf(
+	"**/SistemaoficinaApplication*",
+)
+
+val jacocoExecutionData = files(
+	layout.buildDirectory.file("jacoco/test.exec"),
+	layout.buildDirectory.file("jacoco/integrationTest.exec"),
+).filter { it.exists() }
+
+// Relatório de cobertura combinando testes unitários e de integração (os que tiverem rodado).
+tasks.named<JacocoReport>("jacocoTestReport") {
+	mustRunAfter(tasks.named("test"), tasks.named("integrationTest"))
+	executionData.setFrom(jacocoExecutionData)
+	classDirectories.setFrom(
+		sourceSets["main"].output.classesDirs.map { fileTree(it) { exclude(jacocoExclusions) } }
+	)
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+// Exige cobertura mínima de 80% (requisito do Tech Challenge). Rode com `./gradlew jacocoTestCoverageVerification`.
+tasks.named<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
+	mustRunAfter(tasks.named("test"), tasks.named("integrationTest"))
+	executionData.setFrom(jacocoExecutionData)
+	classDirectories.setFrom(
+		sourceSets["main"].output.classesDirs.map { fileTree(it) { exclude(jacocoExclusions) } }
+	)
+	violationRules {
+		rule {
+			limit {
+				minimum = "0.80".toBigDecimal()
+			}
+		}
+	}
 }
