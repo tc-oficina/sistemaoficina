@@ -19,7 +19,7 @@ sequenceDiagram
     Cliente->>CustomerController: POST /api/customers
     CustomerController->>CustomerAppService: create(command)
     CustomerAppService->>Document: of(raw) valida CPF/CNPJ
-    CustomerAppService->>CustomerRepository: existsByDocument(document)
+    CustomerAppService->>CustomerRepository: findByDocument(document)
     CustomerAppService->>CustomerRepository: save(Customer.create(...))
     CustomerController-->>Cliente: 201 Created + Location
 ```
