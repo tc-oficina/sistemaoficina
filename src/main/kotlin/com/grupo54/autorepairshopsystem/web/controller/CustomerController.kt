@@ -6,11 +6,15 @@ import com.grupo54.autorepairshopsystem.web.dto.CustomerRequest
 import com.grupo54.autorepairshopsystem.web.dto.CustomerResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.media.Content
+import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -34,8 +38,16 @@ class CustomerController(private val service: CustomerAppService) {
     @Operation(summary = "Cadastra um cliente")
     @ApiResponses(
         ApiResponse(responseCode = "201", description = "Cliente criado"),
-        ApiResponse(responseCode = "400", description = "Dados inválidos"),
-        ApiResponse(responseCode = "409", description = "Documento já cadastrado"),
+        ApiResponse(
+            responseCode = "400",
+            description = "Dados inválidos",
+            content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
+        ),
+        ApiResponse(
+            responseCode = "409",
+            description = "Documento já cadastrado",
+            content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
+        ),
     )
     fun create(@Valid @RequestBody request: CustomerRequest): ResponseEntity<CustomerResponse> {
         val customer = service.create(request.toCreateCommand())
@@ -47,7 +59,11 @@ class CustomerController(private val service: CustomerAppService) {
     @Operation(summary = "Lista clientes ativos, com filtros opcionais")
     @ApiResponses(
         ApiResponse(responseCode = "200", description = "Lista de clientes"),
-        ApiResponse(responseCode = "400", description = "Filtro inválido"),
+        ApiResponse(
+            responseCode = "400",
+            description = "Filtro inválido",
+            content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
+        ),
     )
     fun list(
         @Parameter(description = "CPF/CNPJ com ou sem máscara") @RequestParam(required = false) document: String?,
@@ -59,8 +75,16 @@ class CustomerController(private val service: CustomerAppService) {
     @Operation(summary = "Consulta um cliente ativo por id")
     @ApiResponses(
         ApiResponse(responseCode = "200", description = "Cliente encontrado"),
-        ApiResponse(responseCode = "400", description = "Identificador inválido"),
-        ApiResponse(responseCode = "404", description = "Cliente não encontrado"),
+        ApiResponse(
+            responseCode = "400",
+            description = "Identificador inválido",
+            content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
+        ),
+        ApiResponse(
+            responseCode = "404",
+            description = "Cliente não encontrado",
+            content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
+        ),
     )
     fun get(@PathVariable id: UUID): CustomerResponse = CustomerResponse.from(service.findById(id))
 
@@ -68,9 +92,21 @@ class CustomerController(private val service: CustomerAppService) {
     @Operation(summary = "Atualiza um cliente ativo")
     @ApiResponses(
         ApiResponse(responseCode = "200", description = "Cliente atualizado"),
-        ApiResponse(responseCode = "400", description = "Dados inválidos"),
-        ApiResponse(responseCode = "404", description = "Cliente não encontrado"),
-        ApiResponse(responseCode = "409", description = "Documento já cadastrado"),
+        ApiResponse(
+            responseCode = "400",
+            description = "Dados inválidos",
+            content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
+        ),
+        ApiResponse(
+            responseCode = "404",
+            description = "Cliente não encontrado",
+            content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
+        ),
+        ApiResponse(
+            responseCode = "409",
+            description = "Documento já cadastrado",
+            content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
+        ),
     )
     fun update(@PathVariable id: UUID, @Valid @RequestBody request: CustomerRequest): CustomerResponse =
         CustomerResponse.from(service.update(id, request.toUpdateCommand()))
@@ -80,7 +116,11 @@ class CustomerController(private val service: CustomerAppService) {
     @Operation(summary = "Remove (soft delete) um cliente")
     @ApiResponses(
         ApiResponse(responseCode = "204", description = "Cliente removido"),
-        ApiResponse(responseCode = "404", description = "Cliente não encontrado"),
+        ApiResponse(
+            responseCode = "404",
+            description = "Cliente não encontrado",
+            content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
+        ),
     )
     fun delete(@PathVariable id: UUID) = service.delete(id)
 }
