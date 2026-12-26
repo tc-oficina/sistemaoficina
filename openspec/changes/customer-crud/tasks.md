@@ -19,7 +19,7 @@
 ## 4. Subset 4 — Camada Web, Validação, Swagger (`web/` + `infrastructure/config/`) e Testes de Integração
 
 - [x] 4.1 Adicionar `org.springframework.boot:spring-boot-starter-validation` ao `build.gradle.kts` e implementar `GlobalExceptionHandler` em `web/exception/GlobalExceptionHandler.kt` traduzindo exceções de domínio, Bean Validation (`MethodArgumentNotValidException`), `IllegalArgumentException`, conflitos de integridade e fallback `500` para `ProblemDetail`, verificando compilação via `./gradlew compileKotlin`
-- [x] 4.2 Implementar `OpenApiConfig` em `infrastructure/config/OpenApiConfig.kt`, os DTOs `CustomerWebDtos.kt` (com `@Valid`/Bean Validation e `@Schema`) e `CustomerController.kt` (`/api/customers` com `POST`, `GET`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}` anotados com `@Tag`, `@Operation`, `@ApiResponses`), verificando compilação via `./gradlew compileKotlin`
+- [x] 4.2 Usar a `OpenApiConfig` de `config/OpenApiConfig.kt` (criada no PR #8) e implementar os DTOs `CustomerWebDtos.kt` (com `@Valid`/Bean Validation e `@Schema`) e `CustomerController.kt` (`/api/customers` com `POST`, `GET`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}` anotados com `@Tag`, `@Operation`, `@ApiResponses`), verificando compilação via `./gradlew compileKotlin`
 - [x] 4.3 Criar testes de integração ponta a ponta em `integration/CustomerControllerIntegrationTest.kt` (`@IntegrationTest` + `MockMvc`) cobrindo CRUD completo, normalização de CPF/CNPJ, filtros `?document=` e `?name=`, soft delete, códigos de erro (`400`, `404`, `409` em `ProblemDetail`) e disponibilidade da documentação em `/v3/api-docs`, verificando execução verde via `./gradlew integrationTest`
 
 ## 5. Subset 5 — Documentação do Fluxo, DDD e Verificação Final

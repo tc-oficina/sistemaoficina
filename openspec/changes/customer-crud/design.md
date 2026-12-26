@@ -67,7 +67,7 @@ Ver `proposal.md` para motivação e escopo. O repositório encontra-se em está
   - `infrastructure/persistence/entity/`: `CustomerJpaEntity.kt`
   - `infrastructure/persistence/repository/`: `CustomerJpaRepository.kt`, `CustomerRepositoryImpl.kt`
   - `infrastructure/persistence/mapper/`: `CustomerPersistenceMapper.kt`
-  - `infrastructure/config/`: `OpenApiConfig.kt`
+  - `config/`: `OpenApiConfig.kt` (criada no PR #8)
   - `web/controller/`: `CustomerController.kt`
   - `web/dto/`: `CustomerWebDtos.kt`
   - `web/exception/`: `GlobalExceptionHandler.kt`
