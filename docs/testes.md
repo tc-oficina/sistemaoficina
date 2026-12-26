@@ -22,11 +22,11 @@
 | `make test-integration` / `./gradlew integrationTest` | Apenas testes de integração |
 | `make test-all` | Unitários + integração |
 | `make coverage` | Todos os testes + relatório em `build/reports/jacoco/test/html/index.html` |
-| `./gradlew jacocoTestCoverageVerification` | Falha se a cobertura ficar abaixo de 80% |
+| `./gradlew jacocoTestCoverageVerification` | Roda todos os testes e falha se a cobertura ficar abaixo de 80% |
 
 ## CI
 
-O workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) roda em todo pull request para `main` (e em pushes na `main`): testes unitários, testes de integração e relatório de cobertura. Os relatórios ficam disponíveis como artefato `relatorios-testes` na execução do workflow.
+O workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) roda em todo pull request para `main` (e em pushes na `main`): testes unitários, testes de integração, relatório de cobertura e verificação do mínimo de 80% (o CI falha se ficar abaixo). DTOs e entidades JPA não entram no cálculo. Os relatórios ficam disponíveis como artefato `relatorios-testes` na execução do workflow.
 
 ## Relatório de cobertura
 

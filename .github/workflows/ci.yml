@@ -40,6 +40,9 @@ jobs:
         if: always()
         run: ./gradlew jacocoTestReport
 
+      - name: Verifica cobertura mínima (80%)
+        run: ./gradlew jacocoTestCoverageVerification
+
       - name: Publica relatórios de testes e cobertura
         if: always()
         uses: actions/upload-artifact@v4

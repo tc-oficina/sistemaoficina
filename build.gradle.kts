@@ -69,6 +69,9 @@ jacoco {
 // Classes sem lógica de negócio que não entram no cálculo de cobertura.
 val jacocoExclusions = listOf(
 	"**/SistemaoficinaApplication*",
+	"**/application/dto/**",
+	"**/web/dto/**",
+	"**/infrastructure/persistence/entity/**",
 )
 
 val jacocoExecutionData = files(
@@ -91,7 +94,7 @@ tasks.named<JacocoReport>("jacocoTestReport") {
 
 // Exige cobertura mínima de 80% (requisito do Tech Challenge). Rode com `./gradlew jacocoTestCoverageVerification`.
 tasks.named<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
-	mustRunAfter(tasks.named("test"), tasks.named("integrationTest"))
+	dependsOn(tasks.named("test"), tasks.named("integrationTest"))
 	executionData.setFrom(jacocoExecutionData)
 	classDirectories.setFrom(
 		sourceSets["main"].output.classesDirs.map { fileTree(it) { exclude(jacocoExclusions) } }
