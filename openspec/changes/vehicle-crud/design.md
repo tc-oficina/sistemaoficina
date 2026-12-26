@@ -87,4 +87,4 @@ Ver `proposal.md` para motivação e escopo. O repositório já possui o CRUD de
 
 1. Adicionar o changeset `002-create-vehicles-table.yaml` em `src/main/resources/db/changelog/changes/` e incluí-lo em `db.changelog-master.yaml`.
 2. Validar execução automática via Liquibase + Hibernate `ddl-auto=validate` no `@IntegrationTest` com PostgreSQL 16 (Testcontainers).
-3. Rollback (antes da existência de FKs de Ordens de Serviço apontando para `vehicles`): `DROP TABLE vehicles;`.
+3. Rollback (antes da existência de FKs de Ordens de Serviço apontando para `vehicles`): executar rollback via Liquibase (`rollbackCount 1`) utilizando o bloco `rollback` definido em `002-create-vehicles-table.yaml`, garantindo a remoção tanto da tabela `vehicles` quanto do registro correspondente em `DATABASECHANGELOG` (para que o changeset possa ser reaplicado sem quebrar `ddl-auto=validate`).
