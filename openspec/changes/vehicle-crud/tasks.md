@@ -1,0 +1,27 @@
+# Tasks
+
+## 1. Subset 1 — Domínio (`domain/`) e Testes Unitários
+
+- [x] 1.1 Criar as exceções específicas de veículo (`VehicleNotFoundException`, `VehicleLicensePlateAlreadyExistsException`) em `domain/exception/VehicleExceptions.kt` estendendo `ResourceNotFoundException` e `BusinessConflictException` (sem dependências Spring/HTTP), verificando compilação via `./gradlew compileKotlin`
+- [x] 1.2 Implementar o Value Object `LicensePlate` em `domain/model/LicensePlate.kt` com normalização (trim, maiúsculas, remoção de hífen) e validação sintática local para placa brasileira antiga (`[A-Z]{3}[0-9]{4}`) e Mercosul (`[A-Z]{3}[0-9][A-Z][0-9]{2}`), verificando cenários válidos e inválidos (hífen, minúsculas, caracteres inválidos, tamanho incorreto) via testes unitários em `LicensePlateTest` (`./gradlew test`)
+- [x] 1.3 Implementar o Aggregate Root `Vehicle` em `domain/model/Vehicle.kt` (campos `id`, `customerId`, `licensePlate`, `brand`, `model`, `year`, `active`, `createdAt`, `updatedAt`, validação de faixa de ano `1900..anoAtual+1` e métodos `update(...)` e `deactivate()`) e o contrato `VehicleRepository` em `domain/repository/VehicleRepository.kt`, verificando invariantes de criação, atualização (incluindo troca de `customerId`) e soft delete via testes unitários em `VehicleTest` (`./gradlew test`)
+
+## 2. Subset 2 — Migration Liquibase, Persistência JPA (`infrastructure/persistence/`) e Testes de Integração
+
+- [x] 2.1 Criar o changeset Liquibase `src/main/resources/db/changelog/changes/002-create-vehicles-table.yaml` (PK `UUID`, FK `customer_id -> customers(id)`, `license_plate VARCHAR(7) UNIQUE`, `brand`, `model`, `year`, `active BOOLEAN DEFAULT true`, `created_at`, `updated_at`, índice `(customer_id, active)` e rollback) e registrá-lo em `db.changelog-master.yaml`, verificando aplicação limpa no banco via `./gradlew integrationTest`
+- [x] 2.2 Implementar `VehicleJpaEntity`, `VehicleJpaRepository`, `VehiclePersistenceMapper` e `VehicleRepositoryImpl` em `infrastructure/persistence/` (incluindo buscas por ID ativo, unicidade global por placa, listagem de veículos ativos por `customerId` e filtros opcionais por placa, cliente, marca e modelo), verificando mapeamento, FK e queries reais contra PostgreSQL 16 (Liquibase + `ddl-auto=validate`) via `@IntegrationTest` em `VehicleRepositoryIntegrationTest` (`./gradlew integrationTest`)
+
+## 3. Subset 3 — Camada de Aplicação (`application/`) e Testes Unitários
+
+- [x] 3.1 Criar `VehicleCommands` (`CreateVehicleCommand`, `UpdateVehicleCommand`, `VehicleFilter`) em `application/dto/` e implementar `VehicleAppService` em `application/service/` com `@Service` e `@Transactional`, orquestrando criação (validando cliente ativo), busca por ID ativo, listagem com filtros, listagem por `customerId` ativo, atualização (permitindo transferência de `customerId` para outro cliente ativo e validando unicidade global de placa) e soft delete independente, verificando compilação via `./gradlew compileKotlin`
+- [x] 3.2 Criar testes unitários de `VehicleAppService` em `application/service/VehicleAppServiceTest.kt` utilizando repositórios fake em memória para `VehicleRepository` e `CustomerRepository` (sem Spring), cobrindo fluxos de sucesso, `404` (`VehicleNotFoundException` e `CustomerNotFoundException` para registros inexistentes/inativos) e `409` (`VehicleLicensePlateAlreadyExistsException` para placa duplicada em ativo ou inativo no create e update), verificando execução verde via `./gradlew test`
+
+## 4. Subset 4 — Camada Web, Validação, Swagger (`web/`) e Testes de Integração
+
+- [x] 4.1 Implementar `VehicleWebDtos.kt` (`VehicleRequest` com `@Valid`/Bean Validation e `@Schema`; `VehicleResponse` sem expor CPF/CNPJ do cliente) e `VehicleController.kt` expondo `/api/vehicles` (`POST`, `GET`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`) e `GET /api/customers/{id}/vehicles` com anotações OpenAPI (`@Tag`, `@Operation`, `@ApiResponses`, `@Parameter`), verificando compilação via `./gradlew compileKotlin`
+- [x] 4.2 Criar testes de integração ponta a ponta em `integration/VehicleControllerIntegrationTest.kt` (`@IntegrationTest` + `MockMvc`) cobrindo CRUD completo, normalização de placas (antiga e Mercosul), filtros (`?plate=`, `?customerId=`, `?brand=`, `?model=`), `GET /api/customers/{id}/vehicles`, transferência de proprietário no `PUT`, soft delete, ausência de dados sensíveis do cliente na resposta, códigos de erro (`400`, `404`, `409` em `ProblemDetail`) e disponibilidade da documentação em `/v3/api-docs`, verificando execução verde via `./gradlew integrationTest`
+
+## 5. Subset 5 — Documentação do Fluxo, DDD e Verificação Final
+
+- [x] 5.1 Criar `docs/fluxos/crud-veiculos.md` documentando o fluxo do CRUD de veículos (diagramas Mermaid de arquitetura/sequência, regras de validação de placa antiga/Mercosul, nota de que validação externa está fora do MVP, soft delete independente, privacidade e tabela de endpoints/erros) e atualizar `docs/ddd/elementos-ddd.md`, `docs/ddd/linguagem-ubiqua.md` e `docs/ddd/documentacao-vs-codigo.md` incluindo o agregado `Vehicle` e o VO `LicensePlate` no contexto `Cadastro`, verificando consistência dos links e referências com o código implementado
+- [x] 5.2 Executar a suíte completa de testes unitários e de integração (`./gradlew test integrationTest`) e confirmar que todos os testes passam sem falhas e com cobertura do domínio de veículos atendendo ao critério mínimo (>= 80%)
