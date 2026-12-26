@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/changes/001-create-customers-table.yaml
   - include:
       file: db/changelog/changes/002-create-vehicles-table.yaml
+  - include:
+      file: db/changelog/changes/003-create-service-items-table.yaml
